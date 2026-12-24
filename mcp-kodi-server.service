@@ -1,0 +1,27 @@
+[Unit]
+Description=Kodi MCP Server
+Documentation=https://github.com/schmidli78-git/mcp-kodi-server
+After=network.target
+
+[Service]
+Type=simple
+# Adjust the user and paths to your installation.
+User=kodi
+WorkingDirectory=/opt/mcp-kodi-server
+# Environment file with KODI_URL, KODI_USER, KODI_PASSWORD, etc.
+# (see .env.example). The file must not be world-readable.
+EnvironmentFile=/opt/mcp-kodi-server/.env
+ExecStart=/opt/mcp-kodi-server/.venv/bin/mcp-kodi-server
+Restart=on-failure
+RestartSec=5
+
+# Hardening: the server has no authentication of its own.
+# Keep it bound to localhost unless you secure it with a firewall.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/mcp-kodi-server
+
+[Install]
+WantedBy=multi-user.target

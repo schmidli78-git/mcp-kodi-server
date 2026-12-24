@@ -43,6 +43,14 @@ pip install -e .
 
 ## Configuration
 
+An example `.env` file is provided as `.env.example`. Copy it to `.env` and
+fill in your values (`.env` must never end up in the repository – it is
+listed in `.gitignore`):
+
+```bash
+cp .env.example .env
+```
+
 All configuration is via environment variables:
 
 | Variable | Meaning | Default |
@@ -76,6 +84,20 @@ mcp-kodi-server
 
 Command-line options `--transport`, `--host` and `--port` override the
 environment variables.
+
+### systemd service
+
+For continuous operation, `mcp-kodi-server.service` is included in the
+project. Adjust it (user, path, `.env` file) and install:
+
+```bash
+sudo cp mcp-kodi-server.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now mcp-kodi-server
+```
+
+The service reads its configuration from the `.env` file
+(`EnvironmentFile`) and restarts the server on failure.
 
 ## MCP client configuration
 

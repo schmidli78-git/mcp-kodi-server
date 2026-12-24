@@ -83,11 +83,13 @@ async def test_connection_error_exhausts_retries():
 
 
 @pytest.mark.asyncio
-async def test_http_503_is_retried():
-    client = make_client([response(503), response(json_data={"result": {}})], retry_count=3, retry_delay=0.0)
-    res = await client.send("Player.GetActivePlayers")
-    assert res == {"result": {}}
-    assert len(client._calls) == 2
+async def test_http_503_is_not_retried():
+    """HTTP 503 is a received response; Kodi may have processed the request,
+    so it must not be retried (a write action could run twice)."""
+    client = make_client([response(503)], retry_count=3, retry_delay=0.0)
+    with pytest.raises(KodiError, match="HTTP 503"):
+        await client.send("Player.GetActivePlayers")
+    assert len(client._calls) == 1  # exactly one attempt, no retry
 
 
 @pytest.mark.asyncio

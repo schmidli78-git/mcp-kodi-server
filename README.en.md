@@ -64,7 +64,7 @@ All configuration is via environment variables:
 | `KODI_LOG_FILE` | Optional log file path | console only |
 | `KODI_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` | `INFO` |
 | `KODI_REQUEST_TIMEOUT` | Request timeout in seconds | `30` |
-| `KODI_RETRY_COUNT` | Retry attempts for connection errors | `3` |
+| `KODI_RETRY_COUNT` | Retry attempts for connection errors (not for HTTP error responses or timeouts) | `3` |
 | `KODI_RETRY_DELAY` | Delay between retries in seconds | `1.0` |
 
 Invalid values are rejected immediately with a clear error message.

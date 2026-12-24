@@ -1,8 +1,9 @@
 """Kodi JSON-RPC client.
 
 Sends JSON-RPC requests over HTTP to Kodi. Retries happen only when the
-request never reached Kodi (connection errors, HTTP 503). Timeouts after
-sending are not retried, otherwise commands like PlayPause would run twice.
+request never reached Kodi (connection errors before the request was
+sent). HTTP status errors (including 503) and timeouts after sending are
+not retried, otherwise commands like PlayPause could run twice.
 """
 
 import asyncio
@@ -48,9 +49,10 @@ class KodiClient:
     async def send(self, method: str, params: dict | None = None) -> dict:
         """Send a JSON-RPC request to Kodi and return the response dict.
 
-        Retries only if the request never reached Kodi (connection errors,
-        HTTP 503). Timeouts after sending are not retried, otherwise
-        commands like PlayPause would run twice.
+        Retries only if the request never reached Kodi (connection errors
+        before the request was sent). HTTP status errors (including 503)
+        and timeouts after sending are not retried, otherwise commands
+        like PlayPause could run twice.
         """
         config = self._config
         payload: dict = {"jsonrpc": "2.0", "method": method, "id": next(_request_ids)}
@@ -61,8 +63,6 @@ class KodiClient:
         for attempt in range(1, config.retry_count + 1):
             try:
                 response = await self._get_client().post(config.kodi_url, json=payload)
-                if response.status_code == 503:
-                    raise httpx.ConnectError("Kodi returned 503 (not ready)")
                 response.raise_for_status()
                 data = response.json()
             except (httpx.ConnectError, httpx.ConnectTimeout) as e:

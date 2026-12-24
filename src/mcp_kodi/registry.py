@@ -18,9 +18,13 @@ from mcp_kodi.models import GenericResponse
 logger = logging.getLogger("KodiMCPServer")
 
 
-def create_server() -> MCPServer:
-    """Create the MCP server instance."""
-    return MCPServer("Kodi Remote Control Server")
+def create_server(lifespan=None) -> MCPServer:
+    """Create the MCP server instance.
+
+    ``lifespan`` is an optional async context manager that runs startup and
+    shutdown code (used to close the Kodi client on shutdown).
+    """
+    return MCPServer("Kodi Remote Control Server", lifespan=lifespan)
 
 
 def kodi_tool(

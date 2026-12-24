@@ -1,7 +1,8 @@
 """Central configuration loaded from environment variables, with validation.
 
-All values are read once at import time. Invalid values raise a clear
-ConfigError immediately instead of failing later on the first request.
+Values are read by load_config() when the server starts. Invalid values
+raise a clear ConfigError immediately instead of failing later on the
+first request.
 """
 
 import os

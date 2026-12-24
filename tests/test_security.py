@@ -55,17 +55,32 @@ async def test_user_error_message_passed_through():
 
 
 @pytest.mark.asyncio
-async def test_internal_error_not_leaked():
-    """Unexpected exceptions must not leak internal details to the client."""
+async def test_internal_error_not_leaked(caplog):
+    """Unexpected exceptions must not leak internal details to the client.
 
-    async def broken():
-        raise RuntimeError("internal detail with secret token xyz")
+    Runs the real registered-tool code path: a tool that raises an exception
+    with confidential information is called through the kodi_tool wrapper,
+    and the returned message must not contain the internal details.
+    """
+    from mcp_kodi.registry import create_server
 
-    # Simulate the decorator's error handling
-    try:
-        await broken()
-    except Exception:
-        message = "broken failed. Check the server log for details."
-        assert "secret" not in message
-        assert "xyz" not in message
-        assert "internal detail" not in message
+    mcp = create_server()
+
+    @kodi_tool(mcp, "core")
+    async def broken() -> GenericResponse:
+        raise RuntimeError("internal detail with secret token xyz and password hunter2")
+
+    with caplog.at_level(logging.ERROR):
+        res = await broken()
+
+    # The client only gets a generic message
+    assert not res.success
+    assert "secret" not in res.message
+    assert "xyz" not in res.message
+    assert "hunter2" not in res.message
+    assert "internal detail" not in res.message
+    assert "Traceback" not in res.message
+
+    # The details are logged server-side instead
+    assert "secret token xyz" in caplog.text
+    assert "hunter2" in caplog.text

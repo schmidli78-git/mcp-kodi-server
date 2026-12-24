@@ -64,7 +64,7 @@ Die Konfiguration erfolgt über Umgebungsvariablen:
 | `KODI_LOG_FILE` | Optionaler Logdateipfad | nur Konsole |
 | `KODI_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` | `INFO` |
 | `KODI_REQUEST_TIMEOUT` | Request-Timeout in Sekunden | `30` |
-| `KODI_RETRY_COUNT` | Wiederholungsversuche bei Verbindungsfehlern | `3` |
+| `KODI_RETRY_COUNT` | Wiederholungsversuche bei Verbindungsfehlern (nicht bei HTTP-Fehlerantworten oder Timeouts) | `3` |
 | `KODI_RETRY_DELAY` | Verzögerung zwischen Wiederholungen in Sekunden | `1.0` |
 
 Ungültige Werte werden sofort mit einer klaren Fehlermeldung abgewiesen.

@@ -8,7 +8,7 @@ from mcp_kodi.errors import UserError
 from mcp_kodi.logging_setup import setup_logging
 from mcp_kodi.models import GenericResponse
 from mcp_kodi.registry import kodi_tool
-from tests.conftest import make_config
+from conftest import make_config
 
 
 def test_setup_logging_creates_logger(tmp_path):

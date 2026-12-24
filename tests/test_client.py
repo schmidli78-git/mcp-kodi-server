@@ -5,7 +5,7 @@ import pytest
 
 from mcp_kodi.client import KodiClient
 from mcp_kodi.errors import KodiError
-from tests.conftest import make_config
+from conftest import make_config
 
 
 def make_client(responses: list, **config_overrides) -> KodiClient:

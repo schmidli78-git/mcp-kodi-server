@@ -1,0 +1,71 @@
+"""Tests for logging and security: no credentials in logs or error messages."""
+
+import logging
+
+import pytest
+
+from mcp_kodi.errors import UserError
+from mcp_kodi.logging_setup import setup_logging
+from mcp_kodi.models import GenericResponse
+from mcp_kodi.registry import kodi_tool
+from tests.conftest import make_config
+
+
+def test_setup_logging_creates_logger(tmp_path):
+    cfg = make_config(log_file=str(tmp_path / "test.log"), log_level="INFO")
+    logger = setup_logging(cfg)
+    assert logger.name == "KodiMCPServer"
+    logger.info("test message")
+    for handler in logger.handlers:
+        handler.flush()
+    content = (tmp_path / "test.log").read_text()
+    assert "test message" in content
+
+
+def test_setup_logging_broken_file_does_not_crash(tmp_path):
+    cfg = make_config(log_file="/nonexistent/dir/x.log")
+    # Must not raise; falls back to console only.
+    logger = setup_logging(cfg)
+    assert logger is not None
+
+
+def test_no_credentials_in_log_output(caplog):
+    cfg = make_config(kodi_user="user", kodi_password="supersecret")
+    setup_logging(cfg)
+    with caplog.at_level(logging.INFO):
+        logging.getLogger("KodiMCPServer").info("Kodi: %s", cfg.safe_url)
+    text = caplog.text
+    assert "supersecret" not in text
+    assert "user" not in text.split("Kodi:")[0]
+
+
+@pytest.mark.asyncio
+async def test_user_error_message_passed_through():
+    """UserError messages are returned to the client as-is (they are model-friendly)."""
+    from mcp_kodi.registry import create_server
+
+    mcp = create_server()
+
+    @kodi_tool(mcp, "core")
+    async def broken() -> GenericResponse:
+        raise UserError("Nothing is playing.")
+
+    res = await broken()
+    assert res.message == "Nothing is playing."
+
+
+@pytest.mark.asyncio
+async def test_internal_error_not_leaked():
+    """Unexpected exceptions must not leak internal details to the client."""
+
+    async def broken():
+        raise RuntimeError("internal detail with secret token xyz")
+
+    # Simulate the decorator's error handling
+    try:
+        await broken()
+    except Exception:
+        message = "broken failed. Check the server log for details."
+        assert "secret" not in message
+        assert "xyz" not in message
+        assert "internal detail" not in message

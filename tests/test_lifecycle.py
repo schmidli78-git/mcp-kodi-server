@@ -1,10 +1,10 @@
 """Tests for the server lifecycle: the Kodi client is closed on shutdown."""
 
 import pytest
+from conftest import make_config
 
 from mcp_kodi.client import close_client, init_client
 from mcp_kodi.server import build_server
-from conftest import make_config
 
 
 @pytest.mark.asyncio

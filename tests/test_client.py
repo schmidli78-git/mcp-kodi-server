@@ -2,10 +2,10 @@
 
 import httpx
 import pytest
+from conftest import make_config
 
 from mcp_kodi.client import KodiClient
 from mcp_kodi.errors import KodiError
-from conftest import make_config
 
 
 def make_client(responses: list, **config_overrides) -> KodiClient:

@@ -84,3 +84,42 @@ async def test_internal_error_not_leaked(caplog):
     # The details are logged server-side instead
     assert "secret token xyz" in caplog.text
     assert "hunter2" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_internal_error_not_leaked_via_mcp_dispatcher(caplog):
+    """The full MCP call path: a registered tool is invoked through the
+    MCP dispatcher (call_tool), and the client only receives a generic,
+    non-sensitive error message.
+
+    This covers the actual MCP tool-call path, not just the internal
+    wrapper function.
+    """
+    from mcp_kodi.registry import create_server
+
+    mcp = create_server()
+
+    @kodi_tool(mcp, "core")
+    async def broken() -> GenericResponse:
+        raise RuntimeError("internal detail with secret token xyz and password hunter2")
+
+    with caplog.at_level(logging.ERROR):
+        result = await mcp.call_tool("broken", {})
+
+    # The MCP client receives a generic message via the structured content
+    structured = result.structured_content
+    assert structured is not None
+    assert structured["success"] is False
+    message = structured["message"]
+    assert "secret" not in message
+    assert "xyz" not in message
+    assert "hunter2" not in message
+    assert "internal detail" not in message
+    assert "Traceback" not in message
+    # No connection information leaks either
+    assert "http://" not in message
+    assert "localhost" not in message
+
+    # The internal cause is logged server-side
+    assert "secret token xyz" in caplog.text
+    assert "hunter2" in caplog.text
